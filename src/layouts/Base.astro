@@ -18,11 +18,11 @@ interface Props {
 
 const {
   title,
-  description = 'Thiệp cưới online của Minh Luân & Thu Trang — trân trọng kính mời bạn đến chung vui trong ngày lễ thành hôn 08.08.2026 tại Thủ Đức, Sài Gòn.',
+  description = 'Thiệp cưới online của Thảo Thanh & Tuấn Anh — trân trọng kính mời bạn đến chung vui trong ngày lễ thành hôn 09.01.2027 tại Lâm Đồng và 19.01.2027 tại Quảng Trị.',
   bodyClass = '',
-  image = '/og-image.jpg',
+  image = '/assets/thanh/HIN06703.jpeg',
   path,
-  themeColor = '#4a0d16',
+  themeColor = '#384e3e',
   noindex = false,
 } = Astro.props;
 
@@ -30,11 +30,11 @@ const site = Astro.site ?? new URL('http://localhost:4321');
 const canonical = new URL(path ?? Astro.url.pathname, site);
 const ogImage = new URL(image, site);
 
-const honphoi = events.find((e) => e.key === 'honphoi');
+const mainEvent = events[0];
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Event',
-  name: `Lễ Thành Hôn ${groom.short} & ${bride.short}`,
+  name: `Lễ Thành Hôn ${bride.short} & ${groom.short}`,
   startDate: weddingDateISO,
   eventStatus: 'https://schema.org/EventScheduled',
   eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
@@ -42,12 +42,12 @@ const jsonLd = {
   image: [ogImage.href],
   location: {
     '@type': 'Place',
-    name: honphoi?.venue,
-    address: honphoi?.address,
+    name: mainEvent?.venue,
+    address: mainEvent?.address,
   },
   organizer: [
-    { '@type': 'Person', name: groom.fullName },
     { '@type': 'Person', name: bride.fullName },
+    { '@type': 'Person', name: groom.fullName },
   ],
 };
 ---

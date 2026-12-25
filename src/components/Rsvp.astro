@@ -12,6 +12,9 @@
   <div class="gb-list" id="gbList" aria-live="polite">
     <p class="gb-empty" id="gbEmpty">Chưa có lời chúc nào — hãy là người đầu tiên gửi tới đôi uyên ương nhé 💌</p>
   </div>
+  <div class="gb-more-wrap" id="gbMoreWrap" hidden>
+    <button type="button" class="hbtn ghost" id="gbMoreBtn">Xem thêm lời chúc ↓</button>
+  </div>
 </section>
 
 <!-- MODAL: Xác nhận tham dự -->
@@ -26,8 +29,8 @@
     <label>Bạn tham dự tiệc nào?
       <select name="attendance" required>
         <option value="" disabled selected>— Chọn tiệc —</option>
-        <option value="nha_gai">Nhà gái · Thủ Đức (08/08)</option>
-        <option value="nha_trai">Nhà trai · Vĩnh Long (11/08)</option>
+        <option value="nha_gai">Nhà gái · Lâm Đồng (09/01)</option>
+        <option value="nha_trai">Nhà trai · Quảng Trị (19/01)</option>
         <option value="ca_hai">Cả hai</option>
         <option value="khong">Tiếc là mình không dự được</option>
       </select>
@@ -61,10 +64,11 @@
 </dialog>
 
 <script>
-  import { supabase } from '../lib/supabase';
-
   const $ = (s: string) => document.querySelector(s);
   const getName = () => { try { return localStorage.getItem('guestName') || ''; } catch { return ''; } };
+  const API_BASE = location.hostname.endsWith('surge.sh')
+    ? 'https://weddingthaothanhtuananh.nguyenmaster3012.workers.dev'
+    : '';
 
   const rsvpDialog = $('#rsvpDialog') as HTMLDialogElement | null;
   const wishDialog = $('#wishDialog') as HTMLDialogElement | null;
@@ -103,27 +107,36 @@
     }, 1500);
   }
 
-  // Submit: Xác nhận tham dự
+  // Submit: Xác nhận tham dự (Cloudflare D1 via /api/rsvp)
   rsvpForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const fd = new FormData(rsvpForm);
     const name = String(fd.get('guest_name') || '').trim();
     const btn = rsvpForm.querySelector('.modal-submit') as HTMLButtonElement;
     btn.disabled = true;
-    const { error } = await supabase.from('rsvp').insert({
-      guest_name: name,
-      attendance: fd.get('attendance'),
-      guest_count: Number(fd.get('guest_count')) || 1,
-      message: String(fd.get('message') || '').trim() || null,
-    });
-    btn.disabled = false;
-    if (error) { setMsg(rsvpForm, 'Có lỗi rồi, bạn thử lại giúp mình nhé.', false); return; }
-    try { if (name) localStorage.setItem('guestName', name); } catch {}
-    setMsg(rsvpForm, 'Cảm ơn bạn! Gia đình đã nhận được xác nhận 💛', true);
-    finish(rsvpDialog, rsvpForm);
+    try {
+      const res = await fetch(`${API_BASE}/api/rsvp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          guest_name: name,
+          attendance: fd.get('attendance'),
+          guest_count: Number(fd.get('guest_count')) || 1,
+          message: String(fd.get('message') || '').trim() || null,
+        }),
+      });
+      if (!res.ok) throw new Error('Request failed');
+      try { if (name) localStorage.setItem('guestName', name); } catch {}
+      setMsg(rsvpForm, 'Cảm ơn bạn! Gia đình đã nhận được xác nhận 💛', true);
+      finish(rsvpDialog, rsvpForm);
+    } catch {
+      setMsg(rsvpForm, 'Có lỗi rồi, bạn thử lại giúp mình nhé.', false);
+    } finally {
+      btn.disabled = false;
+    }
   });
 
-  // Submit: Gửi lời chúc
+  // Submit: Gửi lời chúc (Cloudflare D1 via /api/wishes)
   wishForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const fd = new FormData(wishForm);
@@ -131,18 +144,33 @@
     const message = String(fd.get('message') || '').trim();
     const btn = wishForm.querySelector('.modal-submit') as HTMLButtonElement;
     btn.disabled = true;
-    const { data, error } = await supabase.from('wishes').insert({ name, message }).select().single();
-    btn.disabled = false;
-    if (error) { setMsg(wishForm, 'Có lỗi rồi, bạn thử lại giúp mình nhé.', false); return; }
-    try { if (name) localStorage.setItem('guestName', name); } catch {}
-    setMsg(wishForm, 'Cảm ơn lời chúc của bạn 💐', true);
-    if (data) prependWish(data);
-    finish(wishDialog, wishForm);
+    try {
+      const res = await fetch(`${API_BASE}/api/wishes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, message }),
+      });
+      if (!res.ok) throw new Error('Request failed');
+      const data = await res.json();
+      try { if (name) localStorage.setItem('guestName', name); } catch {}
+      setMsg(wishForm, 'Cảm ơn lời chúc của bạn 💐', true);
+      if (data?.wish) prependWish(data.wish);
+      finish(wishDialog, wishForm);
+    } catch {
+      setMsg(wishForm, 'Có lỗi rồi, bạn thử lại giúp mình nhé.', false);
+    } finally {
+      btn.disabled = false;
+    }
   });
 
-  // Sổ lưu bút
+  // Sổ lưu bút — mặc định hiện 6 lời chúc mới nhất + nút Xem thêm
   const gbList = $('#gbList') as HTMLElement | null;
   const gbEmpty = $('#gbEmpty') as HTMLElement | null;
+  const gbMoreWrap = $('#gbMoreWrap') as HTMLElement | null;
+  const gbMoreBtn = $('#gbMoreBtn') as HTMLButtonElement | null;
+  const INITIAL_WISHES = 6;
+  let allWishes: Array<{ name: string; message: string; created_at?: string }> = [];
+  let wishesExpanded = false;
 
   function fmtDate(iso?: string) {
     if (!iso) return '';
@@ -164,17 +192,36 @@
     fig.append(bq, cap);
     return fig;
   }
+  function renderWishes() {
+    if (!gbList) return;
+    gbList.querySelectorAll('.gb-item').forEach((el) => el.remove());
+    if (gbEmpty) gbEmpty.style.display = allWishes.length ? 'none' : '';
+    const slice = wishesExpanded ? allWishes : allWishes.slice(0, INITIAL_WISHES);
+    slice.forEach((w) => gbList.appendChild(wishEl(w)));
+    const remaining = allWishes.length - slice.length;
+    if (gbMoreWrap && gbMoreBtn) {
+      gbMoreWrap.hidden = remaining <= 0;
+      if (remaining > 0) gbMoreBtn.textContent = `Xem thêm ${remaining} lời chúc ↓`;
+    }
+  }
+  gbMoreBtn?.addEventListener('click', () => {
+    wishesExpanded = true;
+    renderWishes();
+  });
   function prependWish(w: { name: string; message: string; created_at?: string }) {
-    if (gbEmpty) gbEmpty.style.display = 'none';
-    gbList?.prepend(wishEl(w));
+    allWishes.unshift(w);
+    renderWishes();
   }
   async function loadWishes() {
-    const { data, error } = await supabase
-      .from('wishes').select('name,message,created_at')
-      .order('created_at', { ascending: false }).limit(100);
-    if (error || !data) return;
-    if (data.length && gbEmpty) gbEmpty.style.display = 'none';
-    data.forEach((w) => gbList?.appendChild(wishEl(w)));
+    try {
+      const res = await fetch(`${API_BASE}/api/wishes`);
+      if (!res.ok) return;
+      const data = await res.json();
+      allWishes = Array.isArray(data?.wishes) ? data.wishes : [];
+      renderWishes();
+    } catch {
+      // Ignore network errors on initial guestbook load
+    }
   }
   loadWishes();
 </script>
@@ -192,12 +239,14 @@
     display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start;
     gap: 22px; max-width: 1040px; margin: 0 auto;
   }
-  .gb-empty { color: #8a7565; font-style: italic; flex-basis: 100%; }
+  .gb-empty { color: #3c463e; font-style: italic; flex-basis: 100%; }
+  .gb-more-wrap { margin-top: 28px; text-align: center; }
+  .gb-more-wrap[hidden] { display: none; }
 
   .gb-item {
     flex: 0 1 300px; position: relative; text-align: left; margin: 0;
-    padding: 26px 28px 22px; background: #fffdf9; border: 1px solid #ece0cb; border-radius: 3px;
-    box-shadow: 0 16px 36px -28px rgba(74, 13, 22, 0.45);
+    padding: 26px 28px 22px; background: #fdfcf8; border: 1px solid #d6d0c3; border-radius: 14px;
+    box-shadow: 0 12px 30px -22px rgba(31, 46, 35, 0.25);
   }
   .gb-item::before {
     content: '\201C'; display: block; font-family: var(--font-fraunces); font-weight: 500;
@@ -224,7 +273,7 @@
   .modal[open] .modal-card { animation: cardIn 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
   @keyframes cardIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
   .modal-card {
-    position: relative; background: var(--paper); border: 1px solid var(--gold);
+    position: relative; background: var(--paper); border: 1px solid #d6d0c3; border-radius: 16px;
     padding: 42px 32px 34px; display: flex; flex-direction: column; gap: 13px;
   }
   .modal-close {

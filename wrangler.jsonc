@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "weddingthaothanhtuananh",
+  "main": "./dist/_worker.js/index.js",
+  "compatibility_date": "2026-12-25",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist"
+  },
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "wedding-thaothanhtuananh-db",
+      "database_id": "83bac83b-ef47-4329-83c5-b89c8b2d7d48"
+    }
+  ]
+}

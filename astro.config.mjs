@@ -1,14 +1,20 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import cloudflare from '@astrojs/cloudflare';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
-// ⚠️ Đổi `site` sang domain thật khi deploy — canonical/OG/sitemap phụ thuộc vào nó.
 export default defineConfig({
-  site: 'https://minhluan-thutrang.wedding',
+  site: 'https://weddingthaothanhtuananh.surge.sh',
+  adapter: cloudflare({
+    platformProxy: {
+      enabled: true,
+    },
+    imageService: 'passthrough',
+  }),
   integrations: [sitemap({ filter: (page) => !page.includes('/admin') })],
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [/** @type {any} */ (tailwindcss())],
   },
 });

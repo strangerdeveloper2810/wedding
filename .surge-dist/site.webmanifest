@@ -1,0 +1,14 @@
+{
+  "name": "Thảo Thanh & Tuấn Anh — Thiệp cưới",
+  "short_name": "T&TA",
+  "description": "Thiệp cưới online Thảo Thanh & Tuấn Anh · 09.01.2027",
+  "lang": "vi",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8f6f0",
+  "theme_color": "#384e3e",
+  "icons": [
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

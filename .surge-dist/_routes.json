@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "include": [
+    "/*"
+  ],
+  "exclude": [
+    "/",
+    "/_astro/*",
+    "/.assetsignore",
+    "/apple-touch-icon.png",
+    "/favicon.svg",
+    "/og-image.jpg",
+    "/robots.txt",
+    "/site.webmanifest",
+    "/music/*",
+    "/assets/*",
+    "/admin",
+    "/concept-b"
+  ]
+}
