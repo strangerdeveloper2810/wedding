@@ -22,6 +22,7 @@ pnpm-debug.log*
 
 # cloudflare
 .wrangler/
+.surge-dist/
 
 # macOS
 .DS_Store

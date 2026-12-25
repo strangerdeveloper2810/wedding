@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#f8f6f0"/>
-  <rect x="2" y="2" width="60" height="60" rx="12" fill="none" stroke="#d6d0c3" stroke-width="1.2"/>
-  <path d="M32 10 L33.8 16.2 L40 18 L33.8 19.8 L32 26 L30.2 19.8 L24 18 L30.2 16.2 Z" fill="#856534"/>
-  <text x="32" y="47" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="18" letter-spacing="0.5" fill="#1f2e23">T&amp;TA</text>
-</svg>
