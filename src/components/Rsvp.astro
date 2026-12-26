@@ -228,41 +228,56 @@
 
 <!-- is:global vì card sổ lưu bút được tạo bằng JS (scoped style không áp được) -->
 <style is:global>
-  /* SỔ LƯU BÚT */
-  .guestbook { padding: 12vh 6vw; background: var(--paper); text-align: center; }
-  .gb-head { margin-bottom: 6vh; }
+  /* SỔ LƯU BÚT — Masonry layout (Mobile-first) */
+  .guestbook { padding: 64px 18px 80px; background: var(--paper); text-align: center; }
+  .gb-head { margin-bottom: 32px; }
   .gb-head h2 {
     font-family: var(--font-fraunces); font-weight: 400; color: var(--wine-deep);
-    font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.05; margin: 12px 0 0;
+    font-size: clamp(1.9rem, 7vw, 3.2rem); line-height: 1.08; margin: 10px 0 0;
   }
   .gb-list {
-    display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start;
-    gap: 22px; max-width: 1040px; margin: 0 auto;
+    columns: 1; column-gap: 18px;
+    max-width: 1080px; margin: 0 auto; text-align: left;
   }
-  .gb-empty { color: #3c463e; font-style: italic; flex-basis: 100%; }
+  .gb-empty { color: #3c463e; font-style: italic; text-align: center; }
   .gb-more-wrap { margin-top: 28px; text-align: center; }
   .gb-more-wrap[hidden] { display: none; }
 
   .gb-item {
-    flex: 0 1 300px; position: relative; text-align: left; margin: 0;
-    padding: 26px 28px 22px; background: #fdfcf8; border: 1px solid #d6d0c3; border-radius: 14px;
-    box-shadow: 0 12px 30px -22px rgba(31, 46, 35, 0.25);
+    break-inside: avoid; page-break-inside: avoid;
+    display: inline-block; width: 100%; margin: 0 0 18px;
+    padding: 22px 22px 18px;
+    background: #fdfcf8; border: 1px solid #d6d0c3; border-radius: 16px;
+    box-shadow: 0 10px 26px -18px rgba(31, 46, 35, 0.22);
   }
   .gb-item::before {
     content: '\201C'; display: block; font-family: var(--font-fraunces); font-weight: 500;
-    font-size: 44px; line-height: 0.5; height: 20px; color: var(--gold); opacity: 0.55;
+    font-size: 38px; line-height: 0.6; height: 18px; color: var(--gold); opacity: 0.7;
+    margin-bottom: 8px;
   }
   .gb-item blockquote {
-    margin: 0 0 16px; font-family: var(--font-fraunces); font-style: italic;
-    font-size: 17px; line-height: 1.62; color: var(--ink);
+    margin: 0 0 16px; font-family: var(--font-be); font-style: normal;
+    font-size: 14.5px; line-height: 1.7; color: var(--ink);
     white-space: pre-wrap; overflow-wrap: anywhere;
   }
   .gb-item figcaption {
     display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
-    border-top: 1px solid #f1e7d6; padding-top: 12px;
+    border-top: 1px solid #eeebe2; padding-top: 12px;
   }
-  .gb-item .gb-name { font-family: var(--font-fraunces); font-style: italic; font-size: 15px; color: var(--wine); }
-  .gb-item .gb-date { font-size: 11px; letter-spacing: 0.06em; color: #b7a48f; white-space: nowrap; }
+  .gb-item .gb-name { font-family: var(--font-fraunces); font-style: italic; font-size: 16px; color: var(--wine-deep); font-weight: 500; }
+  .gb-item .gb-date { font-size: 11.5px; letter-spacing: 0.04em; color: #5b665d; white-space: nowrap; }
+
+  @media (min-width: 640px) {
+    .guestbook { padding: 80px 28px 96px; }
+    .gb-list { columns: 2; column-gap: 20px; }
+    .gb-item { margin-bottom: 20px; }
+  }
+  @media (min-width: 960px) {
+    .guestbook { padding: 96px 32px 110px; }
+    .gb-head { margin-bottom: 44px; }
+    .gb-list { columns: 3; column-gap: 22px; }
+    .gb-item { margin-bottom: 22px; padding: 24px 24px 20px; }
+  }
 
   /* MODAL (dialog native) — căn giữa tường minh (Tailwind reset mất margin:auto) */
   .modal {
